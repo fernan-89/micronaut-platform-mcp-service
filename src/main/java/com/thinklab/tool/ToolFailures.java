@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.function.Function;
 
+import java.util.UUID;
+
 /** What an assistant is told when a tool refuses. Without this it gets an error with no words, and cannot correct what it asked. */
 @Factory
 class ToolFailures {
@@ -24,6 +26,15 @@ class ToolFailures {
 
         RefusedArgumentException(String message) {
             super(message);
+        }
+
+        /** The id an argument holds, or the refusal that says what it should be. */
+        static UUID idOf(String what, String value) {
+            try {
+                return UUID.fromString(value.strip());
+            } catch (IllegalArgumentException e) {
+                throw new RefusedArgumentException("The id of the " + what + " must be a UUID, as search returns it.");
+            }
         }
     }
 

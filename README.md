@@ -7,6 +7,8 @@ Lets an AI assistant ask the registries of ThinkLab, for reading only, through t
 | Tool | Answers |
 |---|---|
 | `what_is_broken` | what the registries judge broken now, the oldest first: backups, recovery plans, patches, capacity, cloud resources, vendor contracts, licences, purchase orders. Arguments: `registry` (only one of them) and `limit` (50; at most 200) |
+| `search` | assets by name or serial number, and published articles of the knowledge base by their words, up to 20 of each. Argument: `text` |
+| `asset_summary` | one asset: its open incidents and problems, health checks, how its promises stand and its addresses. Argument: `assetId` |
 
 ## Connecting an assistant
 
