@@ -1,0 +1,62 @@
+# What is of this service alone: how every service runs comes from the kit (thinklab/service-defaults.properties, kit ADR-013).
+
+micronaut:
+  application:
+    name: thinklab-platform-mcp-service
+
+  mcp:
+    server:
+      transport: HTTP
+      endpoint: /platform-mcp/v1/mcp
+      info:
+        name: thinklab
+        version: 1.0.0
+
+  http:
+    services:
+      mcp-gateway:
+        # The registries are read through the gateway, as the web app does: one address, and an edition that does not start a
+        # registry has no route to it (404).
+        url: ${MCP_GATEWAY_URL:`http://localhost:8088`}
+        read-timeout: 10s
+        connect-timeout: 3s
+      mcp-party-authentication:
+        # Asked directly, because the gateway lets nobody reach the token routes.
+        url: ${MCP_PARTY_AUTHENTICATION_URL:`http://localhost:8082`}
+        read-timeout: 5s
+        connect-timeout: 3s
+
+  server:
+    port: ${MICRONAUT_SERVER_PORT:8116}
+
+mcp:
+  access:
+    # For how long the token of a key is used again before the key is asked about again: a cancelled key works at most this long.
+    recheck-after: ${MCP_ACCESS_RECHECK_AFTER:30s}
+  plan:
+    # Turns away a company whose plan does not include the feature "mcp". Off by default, like the gating of the gateway (its ADR-026).
+    enabled: ${MCP_PLAN_ENABLED:false}
+
+warmup:
+  endpoints:
+    party-authentication: ${MCP_PARTY_AUTHENTICATION_URL:`http://localhost:8082`}/health/liveness
+
+# ----------------------------------------------------------------------------------------------
+# Platform security (kit ADR-002). This service answers nobody while it is off (ADR-001): without it there is no key to tell one
+# company from another. /platform-mcp is public only for the filter of the kit, which wants a token: here comes an access key, and
+# AccessKeyFilter is what checks it.
+# ----------------------------------------------------------------------------------------------
+thinklab:
+  security:
+    enabled: ${THINKLAB_SECURITY_ENABLED:false}
+    service-name: thinklab-platform-mcp-service
+    jwks-url: ${THINKLAB_JWKS_URL:`http://localhost:8082/party-authentication/v1/.well-known/jwks.json`}
+    revocation-url: ${THINKLAB_REVOCATION_URL:`http://localhost:8082/party-authentication/v1/session/revoked`}
+    public-paths:
+      - /health
+      - /prometheus
+      - /metrics
+      - /swagger
+      - /swagger-ui
+      - /openapi
+      - /platform-mcp

@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Platform MCP Service - Door Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "The local stack runs with the token security off, and then this service answers nobody (ADR-001). With it on, mcp-smoke.mjs of thinklab-platform speaks the protocol with real keys."
+  },
+  "item": [
+    {
+      "name": "01. The door",
+      "item": [
+        {
+          "name": "01. The Service Is Alive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health/liveness",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "liveness"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02. With The Security Off Nobody Is Answered",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('and it says why', () => pm.expect(pm.response.json().error_code).to.eql('ERR-MCP-00503'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json, text/event-stream"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/platform-mcp/v1/mcp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "platform-mcp",
+                "v1",
+                "mcp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

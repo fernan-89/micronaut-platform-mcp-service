@@ -1,0 +1,14 @@
+// Everything the services share (dependencies, tests, coverage gate) comes from the plugin, with the kit of the same version
+// (kit ADR-015). Here is only what this service has of its own: the MCP module of Micronaut and the schemas of what its tools answer.
+plugins {
+    id 'com.thinklab.service' version '0.10.0'
+}
+
+version = '0.1.0-SNAPSHOT'
+
+dependencies {
+    annotationProcessor 'io.micronaut.jsonschema:micronaut-json-schema-processor'
+    implementation      'io.micronaut.jsonschema:micronaut-json-schema-annotations'
+    implementation      'io.micronaut.mcp:micronaut-mcp-server-java-sdk'
+    testImplementation  'tools.jackson.core:jackson-databind'
+}
