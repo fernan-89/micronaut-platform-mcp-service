@@ -2,6 +2,7 @@ package com.thinklab.tool;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.thinklab.access.Caller;
+import com.thinklab.audit.QueryRecorder;
 import com.thinklab.registry.Reading;
 import com.thinklab.registry.RegistryClient;
 import com.thinklab.tool.AssetSummary.Address;
@@ -38,9 +39,11 @@ public class AssetSummaryTool {
     }
 
     private final RegistryClient registries;
+    private final QueryRecorder recorder;
 
-    public AssetSummaryTool(RegistryClient registries) {
+    public AssetSummaryTool(RegistryClient registries, QueryRecorder recorder) {
         this.registries = registries;
+        this.recorder = recorder;
     }
 
     @Tool(name = "asset_summary", title = "Summary of an asset",
@@ -51,6 +54,10 @@ public class AssetSummaryTool {
     public AssetSummary assetSummary(McpTransportContext context, @ToolArg(description = "The id of the asset, as search returns it.") String assetId) {
         Caller caller = Caller.of(context);
         UUID id = RefusedArgumentException.idOf("asset", assetId);
+        return recorder.recording(caller, "asset_summary", id.toString(), () -> summaryOf(caller, id));
+    }
+
+    private AssetSummary summaryOf(Caller caller, UUID id) {
         return registries.one(caller, SearchTool.ASSETS, "The asset registry", id + "/retrieve", SummarisedAsset.class)
                 .switchIfEmpty(Mono.error(() -> new RefusedArgumentException("There is no asset with this id.")))
                 .flatMap(asset -> about(caller, asset, "assetId=" + id))

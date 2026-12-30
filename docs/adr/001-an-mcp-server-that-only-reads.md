@@ -15,6 +15,7 @@ The registries of the platform answer one contract for what is broken (platform 
 6. **The registries are read through the gateway.** An edition that does not start a registry has no route to it (404), so the tool leaves it out; a registry that fails is named in the answer, because "nothing is broken" and "I could not read it" are different things.
 7. **What a tool answers is a closed list of fields**, written in a record. A field a registry starts to answer does not reach an assistant until somebody adds it here. No e-mail, secret, internal comment or line of the audit ledger is in any of them. The specifications of an asset, the description of a ticket and the target of a health check are left out too: they are free text, where anybody can have written anything.
 8. **Search by text only where a registry has it**: the name and the serial number of an asset, and the words of a published article. The other lists are read by the id of the asset.
+9. **Every query is recorded**: who, with which key, which tool, about which asset, and whether it was answered. Never what somebody typed in a search, nor the answer. It goes to the log of this service, and to the compliance ledger in the edition that has one; this service writes there as itself, because the token of the person only reads. A ledger that fails takes nothing from the person: the log still has the query and `mcp.audit.dropped` counts it, as at the gateway (its ADR-023). The gateway does not record these requests.
 
 Also:
 - The token of a key is used again for 30 seconds (`MCP_ACCESS_RECHECK_AFTER`), kept by the digest of the key. A cancelled key works at most that long, and the registries refuse its token within 15.
@@ -28,4 +29,3 @@ The module of Micronaut 5.2 speaks up to 2025-11-25. The version after it (2026-
 ## Consequences
 - Positive: one place decides what an assistant can see; no registry changed for it.
 - Negative: one question can be eight calls to the gateway, which count in the rate limit of the person.
-- To do in the next change: a record of each query on the ledger.

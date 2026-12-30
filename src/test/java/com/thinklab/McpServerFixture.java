@@ -38,7 +38,9 @@ public final class McpServerFixture implements AutoCloseable {
                 "thinklab.security.enabled", "true",
                 "thinklab.security.public-key", signingKey.toPublicJWK().toJSONString(),
                 "thinklab.security.revocation-url", platform.url() + "/party-authentication/v1/session/revoked",
+                "thinklab.security.token-url", platform.url() + "/party-authentication/v1/token/service",
                 "micronaut.http.services.mcp-gateway.url", platform.url(),
+                "micronaut.http.services.mcp-audit.url", platform.url(),
                 "micronaut.http.services.mcp-party-authentication.url", platform.url()));
         properties.putAll(more);
         server = ApplicationContext.run(EmbeddedServer.class, properties, "test");

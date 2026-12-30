@@ -1,6 +1,7 @@
 package com.thinklab.tool;
 
 import com.thinklab.access.Caller;
+import com.thinklab.audit.QueryRecorder;
 import com.thinklab.domain.exception.TopologyNotInstalledException;
 import com.thinklab.kit.domain.DependencyUnavailableException;
 import com.thinklab.registry.Reading;
@@ -41,9 +42,11 @@ public class FailureImpactTool {
     }
 
     private final RegistryClient registries;
+    private final QueryRecorder recorder;
 
-    public FailureImpactTool(RegistryClient registries) {
+    public FailureImpactTool(RegistryClient registries, QueryRecorder recorder) {
         this.registries = registries;
+        this.recorder = recorder;
     }
 
     @Tool(name = "what_a_failure_affects", title = "What a failure affects",
@@ -56,6 +59,10 @@ public class FailureImpactTool {
                                              @ToolArg(description = "How many steps away to look, from 1 to 10. 5 when it is not sent.") @Nullable Integer maxHops) {
         Caller caller = Caller.of(context);
         UUID id = RefusedArgumentException.idOf("asset", assetId);
+        return recorder.recording(caller, "what_a_failure_affects", id.toString(), () -> impactOf(caller, id, maxHops));
+    }
+
+    private FailureImpact impactOf(Caller caller, UUID id, Integer maxHops) {
         int hops = maxHops == null ? DEFAULT_HOPS : maxHops;
         if (hops < 1 || hops > MAX_HOPS) {
             throw new RefusedArgumentException("The number of steps must be between 1 and " + MAX_HOPS + ".");

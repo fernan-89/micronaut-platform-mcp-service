@@ -62,6 +62,7 @@ public class AccessKeyFilter implements HttpServerFilter {
         return exchange.callerOf(bearerOf(request))
                 .doOnNext(request::setUserPrincipal)
                 .flatMap(caller -> Mono.<MutableHttpResponse<?>>from(chain.proceed(request)))
+                .doOnError(AccessKeyRejectedException.class, rejected -> log.warn("[ACTION: AUTHENTICATE] - Rejected: the access key is missing or opens nothing."))
                 .onErrorResume(AccessKeyRejectedException.class, rejected -> Mono.just(
                         problem(request, HttpStatus.UNAUTHORIZED, rejected.getErrorCode(), rejected.getMessage()).header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")));
     }

@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
 /** Party-authentication and the gateway for the tests: answers what the test told it to, and remembers what it was asked. */
 public final class FakePlatform implements AutoCloseable {
 
-    public record Asked(String method, String path, String query, String authorization, String body) {
+    public record Asked(String method, String path, String query, String authorization, String tenant, String body) {
     }
 
     private record Answer(int status, String body) {
@@ -64,7 +64,8 @@ public final class FakePlatform implements AutoCloseable {
     private void handle(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        asked.add(new Asked(exchange.getRequestMethod(), path, exchange.getRequestURI().getRawQuery(), exchange.getRequestHeaders().getFirst("Authorization"), body));
+        asked.add(new Asked(exchange.getRequestMethod(), path, exchange.getRequestURI().getRawQuery(), exchange.getRequestHeaders().getFirst("Authorization"),
+                exchange.getRequestHeaders().getFirst("X-Tenant-Id"), body));
         boolean tooMany = busy.merge(path, -1, Integer::sum) >= 0;
         Answer answer = tooMany ? new Answer(429, "{}") : answers.getOrDefault(path, new Answer(404, "{}"));
         byte[] bytes = answer.body().getBytes(StandardCharsets.UTF_8);
