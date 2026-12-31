@@ -28,4 +28,4 @@ The module of Micronaut 5.2 speaks up to 2025-11-25. The version after it (2026-
 ## Consequences
 - Positive: one place decides what an assistant can see; no registry changed for it.
 - Negative: one question can be eight calls to the gateway, which count in the rate limit of the person.
-- To do in the next changes: what a failure affects, and a record of each query on the ledger.
+- To do in the next change: a record of each query on the ledger.
