@@ -4,6 +4,7 @@ import com.thinklab.access.Caller;
 import com.thinklab.kit.promises.PromiseResponse;
 import com.thinklab.registry.Reading;
 import com.thinklab.registry.RegistryClient;
+import com.thinklab.tool.ToolFailures.RefusedArgumentException;
 import com.thinklab.tool.WhatIsBroken.BrokenPromise;
 import io.micronaut.core.annotation.Nullable;
 import io.micronaut.mcp.annotations.Tool;
@@ -46,10 +47,10 @@ public class WhatIsBrokenTool {
         Caller caller = Caller.of(context);
         int most = limit == null ? DEFAULT_LIMIT : limit;
         if (most < 1 || most > MAX_LIMIT) {
-            throw new ToolFailures.RefusedArgumentException("The limit must be between 1 and " + MAX_LIMIT + ".");
+            throw new RefusedArgumentException("The limit must be between 1 and " + MAX_LIMIT + ".");
         }
         if (registry != null && !REGISTRIES.contains(registry)) {
-            throw new ToolFailures.RefusedArgumentException("The registry must be one of: " + String.join(", ", REGISTRIES) + ".");
+            throw new RefusedArgumentException("The registry must be one of: " + String.join(", ", REGISTRIES) + ".");
         }
         return Flux.fromIterable(registry == null ? REGISTRIES : List.of(registry))
                 .flatMapSequential(one -> registries.list(caller, one, "promises/retrieve?changedWithinDays=1&limit=" + PER_REGISTRY, PromiseResponse.class))
@@ -64,14 +65,14 @@ public class WhatIsBrokenTool {
                 .sorted(Comparator.comparing(promise -> Instant.parse(promise.changedAt())))
                 .toList();
         boolean more = readings.stream().anyMatch(reading -> brokenOf(reading).size() >= PER_REGISTRY);
-        return new WhatIsBroken(broken.size(), more, broken.stream().limit(most).toList(), in(readings, Reading.State.ANSWERED), in(readings, Reading.State.NOT_ANSWERING));
+        return new WhatIsBroken(broken.size(), more, broken.stream().limit(most).toList(), answered(readings), Reading.notAnswering(readings));
     }
 
     private static List<PromiseResponse> brokenOf(Reading<PromiseResponse> reading) {
         return reading.items().stream().filter(promise -> promise.verdict().equals("BROKEN")).toList();
     }
 
-    private static List<String> in(List<Reading<PromiseResponse>> readings, Reading.State state) {
-        return readings.stream().filter(reading -> reading.state() == state).map(Reading::registry).toList();
+    private static List<String> answered(List<Reading<PromiseResponse>> readings) {
+        return readings.stream().filter(reading -> reading.state() == Reading.State.ANSWERED).map(Reading::registry).toList();
     }
 }

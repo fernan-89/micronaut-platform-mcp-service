@@ -13,7 +13,8 @@ The registries of the platform answer one contract for what is broken (platform 
 4. **The company and the role come from the token**, never from an argument of a tool. Each registry checks both again.
 5. **It works only with the security of the platform on.** With it off a registry believes any `X-Tenant-Id`, so the endpoint answers 503 instead of data.
 6. **The registries are read through the gateway.** An edition that does not start a registry has no route to it (404), so the tool leaves it out; a registry that fails is named in the answer, because "nothing is broken" and "I could not read it" are different things.
-7. **What a tool answers is a closed list of fields**, written in a record. A field a registry starts to answer does not reach an assistant until somebody adds it here. No e-mail, secret, internal comment or line of the audit ledger is in any of them.
+7. **What a tool answers is a closed list of fields**, written in a record. A field a registry starts to answer does not reach an assistant until somebody adds it here. No e-mail, secret, internal comment or line of the audit ledger is in any of them. The specifications of an asset, the description of a ticket and the target of a health check are left out too: they are free text, where anybody can have written anything.
+8. **Search by text only where a registry has it**: the name and the serial number of an asset, and the words of a published article. The other lists are read by the id of the asset.
 
 Also:
 - The token of a key is used again for 30 seconds (`MCP_ACCESS_RECHECK_AFTER`), kept by the digest of the key. A cancelled key works at most that long, and the registries refuse its token within 15.
@@ -27,4 +28,4 @@ The module of Micronaut 5.2 speaks up to 2025-11-25. The version after it (2026-
 ## Consequences
 - Positive: one place decides what an assistant can see; no registry changed for it.
 - Negative: one question can be eight calls to the gateway, which count in the rate limit of the person.
-- To do in the next changes: search, the summary of an asset, what a failure affects, and a record of each query on the ledger.
+- To do in the next changes: what a failure affects, and a record of each query on the ledger.
