@@ -26,6 +26,12 @@ micronaut:
         read-timeout: 5s
         connect-timeout: 3s
 
+      mcp-audit:
+        # The compliance ledger (QueryRecorder). A question waits for it, so not for long.
+        url: ${MCP_AUDIT_LEDGER_URL:`http://localhost:8094`}
+        read-timeout: 2s
+        connect-timeout: 1s
+
   server:
     port: ${MICRONAUT_SERVER_PORT:8116}
 
@@ -36,6 +42,9 @@ mcp:
   plan:
     # Turns away a company whose plan does not include the feature "mcp". Off by default, like the gating of the gateway (its ADR-026).
     enabled: ${MCP_PLAN_ENABLED:false}
+  audit:
+    # Every query goes to the log. With this on, also to the compliance ledger, where the edition has one.
+    enabled: ${MCP_AUDIT_ENABLED:false}
 
 warmup:
   endpoints:
@@ -52,6 +61,10 @@ thinklab:
     service-name: thinklab-platform-mcp-service
     jwks-url: ${THINKLAB_JWKS_URL:`http://localhost:8082/party-authentication/v1/.well-known/jwks.json`}
     revocation-url: ${THINKLAB_REVOCATION_URL:`http://localhost:8082/party-authentication/v1/session/revoked`}
+    # Only to write on the ledger: the registries are read with the token of the person.
+    token-url: ${THINKLAB_TOKEN_URL:`http://localhost:8082/party-authentication/v1/token/service`}
+    client-id: thinklab-platform-mcp-service
+    client-secret: ${THINKLAB_CLIENT_SECRET:}
     public-paths:
       - /health
       - /prometheus

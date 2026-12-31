@@ -22,6 +22,10 @@ claude mcp add --transport http thinklab https://<gateway>/platform-mcp/v1/mcp -
 
 Whoever only opens tickets (REQUESTER) has no key.
 
+## What is recorded
+
+Whose key it was, which tool, the id of the asset when it is about one, and whether it was answered. Never the text of a search or what the answer said.
+
 ## Answers other than the protocol's
 
 | Status | Code | When |
@@ -41,6 +45,8 @@ Whoever only opens tickets (REQUESTER) has no key.
 | `MCP_PARTY_AUTHENTICATION_URL` | `http://localhost:8082` | where a key is exchanged; the gateway lets nobody reach that route |
 | `THINKLAB_JWKS_URL`, `THINKLAB_REVOCATION_URL` | the same service | to verify the tokens |
 | `MCP_ACCESS_RECHECK_AFTER` | `30s` | how long a cancelled key can still work |
+| `MCP_AUDIT_ENABLED`, `MCP_AUDIT_LEDGER_URL` | `false`, `http://localhost:8094` | records each query on the compliance ledger too; the log has it always |
+| `THINKLAB_CLIENT_SECRET` | | the secret this service shows to write on the ledger |
 | `MCP_PLAN_ENABLED` | `false` | turns away a company whose plan does not include the feature `mcp`; billing that does not answer lets it through |
 | `MICRONAUT_SERVER_PORT` | `8116` | |
 

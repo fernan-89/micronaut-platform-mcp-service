@@ -1,6 +1,7 @@
 package com.thinklab.tool;
 
 import com.thinklab.access.Caller;
+import com.thinklab.audit.QueryRecorder;
 import com.thinklab.kit.promises.PromiseResponse;
 import com.thinklab.registry.Reading;
 import com.thinklab.registry.RegistryClient;
@@ -29,9 +30,11 @@ public class WhatIsBrokenTool {
     static final int PER_REGISTRY = 500;
 
     private final RegistryClient registries;
+    private final QueryRecorder recorder;
 
-    public WhatIsBrokenTool(RegistryClient registries) {
+    public WhatIsBrokenTool(RegistryClient registries, QueryRecorder recorder) {
         this.registries = registries;
+        this.recorder = recorder;
     }
 
     @Tool(name = "what_is_broken", title = "What is broken",
@@ -45,6 +48,10 @@ public class WhatIsBrokenTool {
                     + "it-vendor-registry, it-license-registry or it-procurement. All of them when it is not sent.") @Nullable String registry,
             @ToolArg(description = "How many promises to list, from 1 to 200. 50 when it is not sent.") @Nullable Integer limit) {
         Caller caller = Caller.of(context);
+        return recorder.recording(caller, "what_is_broken", null, () -> read(caller, registry, limit));
+    }
+
+    private WhatIsBroken read(Caller caller, String registry, Integer limit) {
         int most = limit == null ? DEFAULT_LIMIT : limit;
         if (most < 1 || most > MAX_LIMIT) {
             throw new RefusedArgumentException("The limit must be between 1 and " + MAX_LIMIT + ".");

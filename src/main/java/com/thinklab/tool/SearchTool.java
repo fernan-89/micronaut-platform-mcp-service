@@ -1,6 +1,7 @@
 package com.thinklab.tool;
 
 import com.thinklab.access.Caller;
+import com.thinklab.audit.QueryRecorder;
 import com.thinklab.kit.domain.DependencyUnavailableException;
 import com.thinklab.registry.Reading;
 import com.thinklab.registry.RegistryClient;
@@ -50,9 +51,11 @@ public class SearchTool {
     }
 
     private final RegistryClient registries;
+    private final QueryRecorder recorder;
 
-    public SearchTool(RegistryClient registries) {
+    public SearchTool(RegistryClient registries, QueryRecorder recorder) {
         this.registries = registries;
+        this.recorder = recorder;
     }
 
     @Tool(name = "search", title = "Search",
@@ -62,6 +65,10 @@ public class SearchTool {
     public SearchResult search(McpTransportContext context,
                                @ToolArg(description = "The text to find, from 2 to 100 characters: part of the name or of the serial number of an asset, or words of an article.") String text) {
         Caller caller = Caller.of(context);
+        return recorder.recording(caller, "search", null, () -> find(caller, text));
+    }
+
+    private SearchResult find(Caller caller, String text) {
         String typed = text.strip();
         if (typed.length() < SHORTEST || typed.length() > LONGEST) {
             throw new RefusedArgumentException("The text must be between " + SHORTEST + " and " + LONGEST + " characters.");
